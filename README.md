@@ -20,7 +20,7 @@
   * **Public display mode** for substitutions and break timers
   * **Separate panels** for admin and teacher-level admins
   * **API documentation** detailed with Swagger UI
-  **Automated cleanup** of expired records
+  * **Automated cleanup** of expired records
 
 -----
 
