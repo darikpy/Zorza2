@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Projektant Planu Lekcji</title>
+    <link rel="stylesheet" href="/admin/timetable/static/style.css">
+</head>
+<body>
+    <div class="constructor-wrapper">
+        <header class="top-bar">
+            <a href="javascript:history.back()" class="btn-back">← Admin</a>
+            <div class="selector-container">
+                <select id="group-select">
+                    <option value="" disabled selected>Wybierz grupę</option>
+                </select>
+            </div>
+            <button id="import-xml-btn" class="import-xml-btn" title="Import timetable from XML">
+                ↑ Import XML
+            </button>
+            <div id="status-indicator" class="status-indicator">Ready</div>
+        </header>
+
+        <div id="xml-modal-overlay" class="xml-modal-overlay" style="display:none;">
+            <div class="xml-modal" id="xml-modal">
+                <div class="xml-modal-header">
+                    <span class="xml-modal-title">Import XML Timetable</span>
+                    <button class="xml-modal-close" id="xml-modal-close">✕</button>
+                </div>
+                <div id="xml-drop-zone" class="xml-drop-zone">
+                    <div class="xml-drop-icon">📂</div>
+                    <div class="xml-drop-text">Drag &amp; drop XML file here</div>
+                    <div class="xml-drop-sub">or click to browse</div>
+                    <input type="file" id="xml-file-input" accept=".xml" style="display:none;">
+                </div>
+                <div id="xml-progress" class="xml-progress" style="display:none;">
+                    <div class="xml-progress-bar"><div class="xml-progress-fill"></div></div>
+                    <div class="xml-progress-text" id="xml-progress-text">Uploading...</div>
+                </div>
+            </div>
+        </div>
+
+        <main class="grid-container">
+            <table class="timetable-grid" id="main-grid">
+                <thead>
+                    <tr>
+                        <th>Nr</th>
+                        <th class="time-col">Godzina</th>
+                        <th>Poniedziałek</th>
+                        <th>Wtorek</th>
+                        <th>Środa</th>
+                        <th>Czwartek</th>
+                        <th>Piątek</th>
+                    </tr>
+                </thead>
+                <tbody id="grid-body">
+                </tbody>
+            </table>
+        </main>
+    </div>
+    <script src="/admin/timetable/static/script.js"></script>
+</body>
+</html>

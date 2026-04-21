@@ -1,0 +1,98 @@
+.top-nav {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+.sub-table {
+    font-size: 1rem;
+}
+
+.sub-table th,
+.sub-table td {
+    padding: 6px 7px;
+    white-space: nowrap;
+}
+
+.sub-table .entity-link,
+.sub-table .canceled-label {
+    font-size: inherit;
+}
+
+.entity-link-big {
+    font-size: 1rem;
+    font-weight: bold;
+}
+
+.sub-table a {
+    font-size: 1rem;
+    font-weight: bold;
+}
+
+@media (max-width: 600px) {
+    .sub-table th,
+    .sub-table td {
+        padding: 4px 5px;
+    }
+
+    .sub-card-header {
+        padding: 8px 10px;
+        font-size: 0.9rem;
+    }
+}
+
+.nav-clock {
+    font-size: 1.5rem;
+    font-weight: bold;
+    color: var(--text-secondary);
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+}
+
+.display-main {
+    padding: 30px 20px 60px;
+    max-width: 1200px;
+    margin: 0 auto;
+    width: 100%;
+}
+
+.display-title {
+    text-align: center;
+    font-size: 2rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 12px;
+}
+
+.display-time-status {
+    text-align: center;
+    font-size: 1.1rem;
+    color: var(--text-secondary);
+    margin-bottom: 28px;
+    min-height: 1.5em;
+}
+
+.display-section {
+    margin-top: 40px;
+}
+
+/* 2-column card grid */
+.display-grid .sub-card {
+    flex: 0 0 calc(50% - 10px);
+    min-width: 280px;
+}
+
+@media (max-width: 768px) {
+    .display-grid .sub-card {
+        flex: 1 1 100%;
+        min-width: 0;
+    }
+
+    .display-title {
+        font-size: 1.5rem;
+    }
+
+    .nav-clock {
+        font-size: 1.2rem;
+    }
+}

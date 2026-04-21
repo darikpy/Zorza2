@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dokumenty - Zorza</title>
+    <link rel="stylesheet" href="/public/documents/static/style.css">
+</head>
+<body>
+    <div class="app-container">
+        <nav class="top-nav">
+            <div class="nav-brand"><a href="/" style="color: inherit; text-decoration: none;">zorza</a></div>
+            <div class="nav-links">
+                <a href="/timetable">Plan lekcji</a>
+                <a href="/documents" class="active">Dokumenty</a>
+            </div>
+        </nav>
+
+        <main class="main-content">
+            <header class="page-header" id="dynamic-header">
+                <h1 class="page-title">Dokumenty</h1>
+                <p class="page-subtitle">Wybierz kategorię, aby przeglądać pliki</p>
+            </header>
+
+            <div id="view-groups" class="view-section active">
+                <div class="groups-grid" id="groups-container"></div>
+                
+                <div class="static-documents-section">
+                    <h2 class="section-title"></h2>
+                    <a href="/media/documents/statut-szkoly.pdf" target="_blank" class="static-doc-card">
+                        <div class="static-doc-icon">🏛️</div>
+                        <div class="static-doc-info">
+                            <h3>Statut szkoły</h3>
+                            <span>Dokument obowiązujący</span>
+                        </div>
+                        <div class="static-doc-action">Otwórz ➔</div>
+                    </a>
+                </div>
+            </div>
+
+            <div id="view-documents" class="view-section">
+                <div class="action-bar">
+                    <button class="btn-back" onclick="goBack()">← Wróć do kategorii</button>
+                </div>
+                
+                <div class="documents-list-wrapper">
+                    <div class="documents-list-header">
+                        <div class="col-name">Nazwa pliku</div>
+                        <div class="col-date">Data aktualizacji</div>
+                        <div class="col-action"></div>
+                    </div>
+                    <div id="documents-container" class="documents-container"></div>
+                </div>
+            </div>
+
+            <div class="loading-overlay" id="loading-overlay">
+                <div class="spinner"></div>
+            </div>
+        </main>
+        <div class="bottom-info">
+            <div class="info-row main-links">
+                <a href="/about">O projekcie</a>
+                <a href="/admin">Zarządzanie</a>
+                <a href="/contact">Kontakt</a>
+            </div>
+            <div class="info-row school-link-row">
+                <a href="https://lo3.wroc.pl" target="_blank" class="school-link">Strona LO III</a>
+            </div>
+        </div>
+    </div>
+
+    <script src="/public/documents/static/script.js"></script>
+</body>
+</html>

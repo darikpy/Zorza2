@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mecze międzyklasowe</title>
+    <link rel="stylesheet" href="/admin/interclass_matches/static/style.css">
+</head>
+<body>
+    <div class="page-wrapper">
+        <header class="page-header">
+            <a href="javascript:history.back()" class="btn btn-secondary">← Admin</a>
+            <h1 class="page-title">Mecze międzyklasowe</h1>
+            <div class="header-right">
+                <div class="pending-wrapper" id="pending-wrapper" style="display:none;">
+                    <button class="pending-badge" id="pending-badge" onclick="togglePendingPanel()">
+                        <span class="pending-dot"></span>
+                        Oczekujące <span id="pending-count">0</span>
+                    </button>
+                    <div class="pending-panel" id="pending-panel">
+                        <div class="pending-panel-header">Zgłoszenia do zatwierdzenia</div>
+                        <div id="pending-list" class="pending-list"></div>
+                    </div>
+                </div>
+                <div id="date-badge" class="date-badge">Wybierz datę</div>
+            </div>
+        </header>
+
+        <main class="main-layout">
+            <aside class="sidebar">
+                <div class="calendar-container">
+                    <div class="calendar-header">
+                        <button id="prev-month" class="btn-icon">❮</button>
+                        <h3 id="month-year"></h3>
+                        <button id="next-month" class="btn-icon">❯</button>
+                    </div>
+                    <div class="calendar-grid-header">
+                        <span>Pn</span><span>Wt</span><span>Śr</span><span>Cz</span><span>Pt</span>
+                        <span class="weekend">Sb</span><span class="weekend">Nd</span>
+                    </div>
+                    <div id="calendar-days" class="calendar-days"></div>
+                </div>
+            </aside>
+
+            <section class="content-panel">
+                <div id="placeholder" class="placeholder-text">
+                    Wybierz datę z kalendarza po lewej stronie.
+                </div>
+                <div id="matches-panel" style="display:none;">
+                    <div class="panel-header">
+                        <h2 id="panel-date-title"></h2>
+                        <button class="btn btn-primary" id="add-btn">+ Dodaj</button>
+                    </div>
+                    <div id="matches-list" class="matches-list"></div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <div id="pending-backdrop" class="pending-backdrop" onclick="closePendingPanel()"></div>
+
+    <div id="modal-overlay" class="modal-overlay">
+        <div class="modal-content">
+            <h2 id="modal-title">Dodaj mecz</h2>
+            <form id="match-form">
+                <div class="form-group">
+                    <label for="f-time">Czas (np. 8:55)</label>
+                    <input type="text" id="f-time" class="form-control" placeholder="08:55" required>
+                </div>
+                <div class="form-group">
+                    <label for="f-type">Typ</label>
+                    <input type="text" id="f-type" class="form-control" placeholder="np. Piłka nożna" required>
+                </div>
+                <div class="form-group">
+                    <label for="f-class1">Klasa 1</label>
+                    <select id="f-class1" class="form-control" required></select>
+                </div>
+                <div class="form-group">
+                    <label for="f-class2">Klasa 2</label>
+                    <select id="f-class2" class="form-control" required></select>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" id="close-modal" class="btn btn-secondary">Anuluj</button>
+                    <button type="submit" class="btn btn-primary">Zapisz</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="/admin/interclass_matches/static/script.js"></script>
+</body>
+</html>

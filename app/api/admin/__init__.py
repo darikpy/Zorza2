@@ -1,0 +1,13 @@
+from .classes import router as classes_api_router
+from .documents import router as documents_api_router
+from .group_absences import router as group_absences_api_router
+from .groups import router as groups_api_router
+from .interclass_matches import router as interclass_matches_api_router
+from .openapi import router as openapi_router
+from .rooms import router as rooms_api_router
+from .rooms_reservation import router as rooms_reservation_api_router
+from .shorten_lessons import router as shorten_lessons_api_router
+from .subjects import router as subjects_api_router
+from .substitutions import router as substitutions_api_router
+from .teachers import router as teachers_api_router
+from .timetable import router as timetable_api_router

@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zarządzaj klasami</title>
+    <link rel="stylesheet" href="/admin/classes/static/style.css">
+</head>
+<body>
+    <div class="dashboard-container">
+        <header>
+            <h1>Klasy</h1>
+        </header>
+        
+        <div class="controls-bar">
+            <a href="javascript:history.back()" class="btn btn-secondary">← Admin</a>
+            <button id="open-modal-btn" class="btn btn-primary">+ Dodaj klasę</button>
+        </div>
+
+        <div id="data-list" class="grid-menu">
+            <div class="loading-text">Ładowanie klas...</div>
+        </div>
+    </div>
+
+    <div id="add-modal" class="modal-overlay">
+        <div class="modal-content">
+            <h2>Dodaj nową klasę</h2>
+            <form id="add-form">
+                <div class="form-group">
+                    <label for="name">Nazwa klasy</label>
+                    <input type="text" id="name" required placeholder="1A" maxlength="3">
+                </div>
+                <div class="modal-actions">
+                    <button type="button" id="close-modal-btn" class="btn btn-secondary">Anuluj</button>
+                    <button type="submit" id="submit-btn" class="btn btn-primary">Zapisz</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="/admin/classes/static/script.js"></script>
+</body>
+</html>

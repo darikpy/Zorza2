@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Skrócone lekcje</title>
+    <link rel="stylesheet" href="/admin/shorten_lessons/static/style.css">
+</head>
+<body>
+    <div class="page-wrapper">
+        <header class="page-header">
+            <a href="javascript:history.back()" class="btn btn-secondary">← Admin</a>
+            <h1 class="page-title">Skrócone lekcje</h1>
+            <div id="status-badge" class="status-badge">Wybierz datę</div>
+        </header>
+
+        <main class="main-layout">
+            <aside class="sidebar">
+                <div class="calendar-container">
+                    <div class="calendar-header">
+                        <button id="prev-month" class="btn-icon">❮</button>
+                        <h3 id="month-year"></h3>
+                        <button id="next-month" class="btn-icon">❯</button>
+                    </div>
+                    <div class="calendar-grid-header">
+                        <span>Pn</span><span>Wt</span><span>Śr</span><span>Cz</span><span>Pt</span>
+                        <span class="weekend">Sb</span><span class="weekend">Nd</span>
+                    </div>
+                    <div id="calendar-days" class="calendar-days"></div>
+                </div>
+                <div class="legend">
+                    <span class="legend-dot legend-dot-shorten"></span>
+                    <span>Skrócone lekcje</span>
+                    <span class="legend-dot legend-dot-canceled"></span>
+                    <span>Odwołane lekcje</span>
+                </div>
+            </aside>
+
+            <section class="content-panel">
+                <div id="placeholder" class="placeholder-text">
+                    Kliknij datę w kalendarzu, aby ustawić typ lekcji.
+                </div>
+                <div id="bells-panel" style="display:none;">
+                    <div class="panel-header">
+                        <h2 id="panel-date-title"></h2>
+                        <div id="type-badge" class="type-status-badge type-normal">Normalne</div>
+                    </div>
+
+                    <div class="lesson-type-selector">
+                        <span class="selector-label">Lekcje w tym dniu:</span>
+                        <div class="radio-group">
+                            <label class="radio-option radio-normal">
+                                <input type="radio" name="lesson-type" id="radio-normal" value="normal">
+                                <span class="radio-label">Normalne</span>
+                            </label>
+                            <label class="radio-option radio-shorten">
+                                <input type="radio" name="lesson-type" id="radio-shorten" value="shorten">
+                                <span class="radio-label">Skrócone</span>
+                            </label>
+                            <label class="radio-option radio-canceled">
+                                <input type="radio" name="lesson-type" id="radio-canceled" value="canceled">
+                                <span class="radio-label">Odwołane</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <table class="bells-table">
+                        <thead>
+                            <tr>
+                                <th class="th-number">Nr</th>
+                                <th>Normalny plan</th>
+                                <th>Skrócony plan</th>
+                            </tr>
+                        </thead>
+                        <tbody id="bells-tbody"></tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="/admin/shorten_lessons/static/script.js"></script>
+</body>
+</html>

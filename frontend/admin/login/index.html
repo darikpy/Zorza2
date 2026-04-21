@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Logowanie administratora</title>
+    <link rel="stylesheet" href="/admin/login/static/style.css">
+</head>
+<body>
+    <div class="login-wrapper">
+        <div class="login-card" id="login-card">
+            <div class="login-header">
+                <div class="icon-shield">🛡️</div>
+                <h1>Admin</h1>
+                <p>Zaloguj się, aby kontynuować</p>
+            </div>
+
+            <div id="error-message" class="error-message hidden">
+                Nieprawidłowe dane logowania. Spróbuj ponownie.
+            </div>
+
+            <form id="login-form">
+                <div class="form-group">
+                    <label for="login">Login</label>
+                    <input type="text" id="login" name="login" required autocomplete="username" placeholder="Wprowadź login">
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Hasło</label>
+                    <input type="password" id="password" name="password" required autocomplete="current-password" placeholder="Wprowadź hasło">
+                </div>
+
+                <button type="submit" id="submit-btn" class="btn-primary">
+                    <span id="btn-text">Zaloguj się</span>
+                    <span id="btn-spinner" class="spinner hidden"></span>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script src="/admin/login/static/script.js"></script>
+</body>
+</html>

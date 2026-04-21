@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kontakt - Zorza</title>
+    <link rel="stylesheet" href="/public/contact/static/style.css">
+</head>
+<body>
+    <div class="app-container">
+        <nav class="top-nav">
+            <div class="nav-brand"><a href="/" style="color: inherit; text-decoration: none;">zorza</a></div>
+            <div class="nav-links">
+                <a href="/timetable">Plan lekcji</a>
+                <a href="/documents">Dokumenty</a>
+            </div>
+        </nav>
+
+        <main class="main-content">
+            <header class="page-header">
+                <h1 class="page-title">Kontakt</h1>
+            </header>
+
+            <div class="contact-wrapper">
+                <form class="contact-form" id="contactForm" novalidate>
+                    <div class="form-group">
+                        <label for="email">Twój adres e-mail</label>
+                        <input
+                            type="email"
+                            id="email"
+                            name="email"
+                            placeholder="example@gmail.com"
+                            autocomplete="email"
+                            required
+                        >
+                        <span class="field-error" id="emailError"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="subject">Temat</label>
+                        <input
+                            type="text"
+                            id="subject"
+                            name="subject"
+                            placeholder="W czym możemy pomóc?"
+                            required
+                        >
+                        <span class="field-error" id="subjectError"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="message">Treść</label>
+                        <textarea
+                            id="message"
+                            name="message"
+                            rows="6"
+                            placeholder="Opisz swoje pytanie lub sugestię..."
+                            required
+                        ></textarea>
+                        <span class="field-error" id="messageError"></span>
+                    </div>
+
+                    <button type="submit" class="submit-btn" id="submitBtn">
+                        <span class="btn-text">Wyślij wiadomość</span>
+                        <span class="btn-icon">→</span>
+                    </button>
+                </form>
+
+                <div class="status-message" id="statusMessage"></div>
+            </div>
+        </main>
+
+        <div class="bottom-info">
+            <div class="info-row main-links">
+                <a href="/about">O projekcie</a>
+                <a href="/admin">Zarządzanie</a>
+                <a href="/contact">Kontakt</a>
+            </div>
+            <div class="info-row school-link-row">
+                <a href="https://lo3.wroc.pl" target="_blank" class="school-link">Strona LO III</a>
+            </div>
+        </div>
+    </div>
+
+    <script src="/public/contact/static/script.js"></script>
+</body>
+</html>

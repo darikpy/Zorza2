@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zastępstwa - Zorza</title>
+    <link rel="stylesheet" href="/public/timetable/static/style.css">
+    <link rel="stylesheet" href="/public/display/static/style.css">
+</head>
+<body>
+<div class="app-container">
+    <nav class="top-nav">
+        <div class="nav-brand"><a href="/" style="color: inherit; text-decoration: none;">zorza</a></div>
+        <div id="clock-display" class="nav-clock">--</div>
+    </nav>
+
+    <main class="display-main">
+        <h2 class="display-title">Zastępstwa</h2>
+        <div id="time-status" class="display-time-status" style="display:none;"></div>
+
+        <div id="display-substitutions" class="substitutions-grid display-grid"></div>
+
+        <div id="display-absences-section" class="display-section" style="display:none;">
+            <h3 class="substitutions-title">Nieobecności grup</h3>
+            <div id="display-absences" class="substitutions-grid display-grid"></div>
+        </div>
+
+        <div id="display-reservations-section" class="display-section" style="display:none;">
+            <h3 class="substitutions-title">Rezerwacje sal</h3>
+            <div id="display-reservations" class="substitutions-grid display-grid"></div>
+        </div>
+    </main>
+</div>
+
+<script id="initial-data" type="application/json">{{ initial_data | tojson | safe }}</script>
+<script src="/public/display/static/script.js"></script>
+</body>
+</html>

@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rezerwacje sal</title>
+    <link rel="stylesheet" href="/admin/rooms_reservation/static/style.css">
+</head>
+<body>
+    <div class="page-wrapper">
+        <header class="page-header">
+            <a href="javascript:history.back()" class="btn btn-secondary">← Admin</a>
+            <h1 class="page-title">Rezerwacje sal</h1>
+            <div id="date-badge" class="date-badge">Wybierz datę</div>
+        </header>
+
+        <main class="main-layout">
+            <aside class="sidebar">
+                <div class="calendar-container">
+                    <div class="calendar-header">
+                        <button id="prev-month" class="btn-icon">❮</button>
+                        <h3 id="month-year"></h3>
+                        <button id="next-month" class="btn-icon">❯</button>
+                    </div>
+                    <div class="calendar-grid-header">
+                        <span>Pn</span><span>Wt</span><span>Śr</span><span>Cz</span><span>Pt</span>
+                        <span class="weekend">Sb</span><span class="weekend">Nd</span>
+                    </div>
+                    <div id="calendar-days" class="calendar-days"></div>
+                </div>
+            </aside>
+
+            <section class="content-panel">
+                <div id="placeholder" class="placeholder-text">
+                    Wybierz datę z kalendarza po lewej stronie.
+                </div>
+                <div id="reservations-panel" style="display:none;">
+                    <div class="panel-header">
+                        <h2 id="panel-date-title"></h2>
+                        <button class="btn btn-primary" id="add-btn">+ Dodaj</button>
+                    </div>
+                    <div id="reservations-list" class="reservations-list"></div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <div id="modal-overlay" class="modal-overlay">
+        <div class="modal-content">
+            <h2>Dodaj rezerwację sali</h2>
+            <form id="add-form">
+                <div class="form-group">
+                    <label for="f-lesson">Numer lekcji</label>
+                    <select id="f-lesson" class="form-control" required></select>
+                </div>
+                <div class="form-group">
+                    <label for="f-teacher">Nauczyciel</label>
+                    <select id="f-teacher" class="form-control" required></select>
+                </div>
+                <div class="form-group">
+                    <label for="f-room">Sala</label>
+                    <select id="f-room" class="form-control" required></select>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" id="close-modal" class="btn btn-secondary">Anuluj</button>
+                    <button type="submit" class="btn btn-primary">Zapisz</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="/admin/rooms_reservation/static/script.js"></script>
+</body>
+</html>

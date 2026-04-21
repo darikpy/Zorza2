@@ -1,0 +1,304 @@
+:root {
+    --bg-base: #0a0e14;
+    --bg-surface: #11151c;
+    --bg-surface-elevated: #1a1f29;
+    --border-color: #2a313e;
+    --text-primary: #e6edf3;
+    --text-secondary: #8b949e;
+    --accent: #4493f8;
+    --error: #f85149;
+    --success: #3fb950;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body {
+    background-color: var(--bg-base);
+    color: var(--text-primary);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.app-container {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+.top-nav {
+    background-color: #0b1a14;
+    border-bottom: 2px solid #163325;
+    padding: 15px 40px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.nav-brand {
+    font-size: 1.5rem;
+    font-weight: 300;
+    letter-spacing: 1px;
+    color: var(--text-primary);
+}
+
+.nav-links {
+    display: flex;
+    gap: 20px;
+}
+
+.nav-links a {
+    color: var(--text-primary);
+    text-decoration: none;
+    font-size: 0.95rem;
+    font-weight: 500;
+    opacity: 0.7;
+    transition: 0.2s;
+}
+
+.nav-links a:hover {
+    opacity: 1;
+    color: var(--accent);
+}
+
+.main-content {
+    padding: 40px 20px;
+    max-width: 640px;
+    margin: 0 auto;
+    width: 100%;
+    flex: 1;
+}
+
+.page-header {
+    text-align: center;
+    margin-bottom: 36px;
+    animation: fadeInDown 0.5s ease-out;
+}
+
+.page-title {
+    font-size: clamp(1.8rem, 5vw, 2.5rem);
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+
+.page-subtitle {
+    color: var(--text-secondary);
+    font-size: 1rem;
+}
+
+.contact-wrapper {
+    animation: fadeInUp 0.5s ease-out 0.1s both;
+}
+
+.contact-form {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: 14px;
+    padding: 36px;
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.form-group label {
+    font-size: 0.88rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+    letter-spacing: 0.3px;
+}
+
+.form-group input,
+.form-group textarea {
+    background-color: var(--bg-base);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    color: var(--text-primary);
+    font-size: 0.95rem;
+    padding: 11px 14px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    resize: vertical;
+}
+
+.form-group input::placeholder,
+.form-group textarea::placeholder {
+    color: var(--text-secondary);
+    opacity: 0.5;
+}
+
+.form-group input:focus,
+.form-group textarea:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(68, 147, 248, 0.12);
+}
+
+.form-group input.invalid,
+.form-group textarea.invalid {
+    border-color: var(--error);
+    box-shadow: 0 0 0 3px rgba(248, 81, 73, 0.1);
+}
+
+.field-error {
+    font-size: 0.8rem;
+    color: var(--error);
+    min-height: 1rem;
+    transition: opacity 0.2s;
+}
+
+.submit-btn {
+    background-color: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 13px 20px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    transition: background-color 0.2s, transform 0.15s, box-shadow 0.2s;
+    margin-top: 4px;
+}
+
+.submit-btn:hover:not(:disabled) {
+    background-color: #5aa3ff;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 14px rgba(68, 147, 248, 0.3);
+}
+
+.submit-btn:active:not(:disabled) {
+    transform: translateY(0);
+}
+
+.submit-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.btn-icon {
+    transition: transform 0.2s;
+}
+
+.submit-btn:hover:not(:disabled) .btn-icon {
+    transform: translateX(3px);
+}
+
+.status-message {
+    margin-top: 16px;
+    border-radius: 8px;
+    padding: 0;
+    font-size: 0.92rem;
+    text-align: center;
+    overflow: hidden;
+    max-height: 0;
+    transition: max-height 0.3s ease, padding 0.3s ease, opacity 0.3s ease;
+    opacity: 0;
+}
+
+.status-message.visible {
+    max-height: 80px;
+    padding: 14px 20px;
+    opacity: 1;
+}
+
+.status-message.success {
+    background-color: rgba(63, 185, 80, 0.1);
+    border: 1px solid rgba(63, 185, 80, 0.3);
+    color: var(--success);
+}
+
+.status-message.error {
+    background-color: rgba(248, 81, 73, 0.1);
+    border: 1px solid rgba(248, 81, 73, 0.3);
+    color: var(--error);
+}
+
+.bottom-info {
+    width: 100%;
+    padding: 20px 0;
+    margin-top: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    border-top: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.info-row {
+    display: flex;
+    justify-content: center;
+    gap: 30px;
+}
+
+.bottom-info a {
+    text-decoration: none;
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+    font-weight: 400;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+}
+
+.bottom-info a:hover {
+    color: var(--accent);
+    transform: translateY(-2px);
+}
+
+.bottom-info .school-link {
+    color: var(--accent);
+    opacity: 0.8;
+    font-size: 0.95rem;
+    letter-spacing: 0.5px;
+}
+
+.bottom-info .school-link:hover {
+    opacity: 1;
+    text-shadow: 0 0 10px rgba(68, 147, 248, 0.3);
+}
+
+.main-links a::after {
+    content: '';
+    position: absolute;
+    width: 0;
+    height: 1px;
+    bottom: -3px;
+    left: 50%;
+    background-color: var(--accent);
+    transition: all 0.3s ease;
+    transform: translateX(-50%);
+}
+
+.main-links a:hover::after {
+    width: 100%;
+}
+
+@keyframes fadeInDown {
+    from { opacity: 0; transform: translateY(-12px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 768px) {
+    .top-nav { padding: 10px 20px; }
+    .main-content { padding: 24px 16px; }
+    .contact-form { padding: 24px 20px; }
+    .info-row { gap: 20px; }
+    .bottom-info a { font-size: 0.8rem; }
+}

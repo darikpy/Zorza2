@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zorza - Plan Lekcji</title>
+    <link rel="stylesheet" href="/public/timetable/static/style.css">
+</head>
+<body>
+
+{#- ═══════════════════════════════════════════════════════════
+    Jinja2 macros — produce HTML identical to renderCellContent()
+    so JS skips unchanged cells and flicker is eliminated.
+    ═══════════════════════════════════════════════════════════ -#}
+
+{#- ── Link helpers ── -#}
+{#- Render teacher initials link -#}
+{%- macro render_teacher_link(lesson, css_class) -%}<a href="/timetable/teacher/{{ lesson.teacher_id }}" class="entity-link{% if css_class %} {{ css_class }}{% endif %}" title="{{ lesson.teacher_full_name or '' }}">{{ lesson.teacher_initials or '' }}</a>{%- endmacro -%}
+
+{#- Render room short name link -#}
+{%- macro render_room_link(lesson, css_class) -%}{%- if lesson.room_short -%}<a href="/timetable/room/{{ lesson.room_id }}" class="entity-link{% if css_class %} {{ css_class }}{% endif %}" title="{{ lesson.room_full or '' }}">{{ lesson.room_short }}</a>{%- endif -%}{%- endmacro -%}
+
+{#- Render group or whole class link -#}
+{%- macro render_group_link(lesson, css_class) -%}{%- if 'Cała' in lesson.group_name and lesson.class_ids | length == 1 -%}<a href="/timetable/class/{{ lesson.class_ids[0].id }}" class="entity-link{% if css_class %} {{ css_class }}{% endif %}">{{ lesson.class_ids[0].name }}</a>{%- elif lesson.group_id -%}<a href="/timetable/group/{{ lesson.group_id }}" class="entity-link{% if css_class %} {{ css_class }}{% endif %}">{{ lesson.group_name }}</a>{%- endif -%}{%- endmacro -%}
+
+{%- macro render_lesson_cell(lesson, view_mode, current_weekday) -%}
+{#- Handling "fake" substitutions (when a teacher/room is covering another's lesson) -#}
+{%- if lesson.is_fake_sub -%}
+  {%- set is_whole_class = 'Cała' in (lesson.group_name or '') and lesson.class_ids | length == 1 -%}
+  {%- set show_group_above_subject = view_mode in ('teacher', 'room') and not is_whole_class -%}
+  
+  {#- Adjust layout depending on current view mode and group type -#}
+  {%- if show_group_above_subject -%}
+<div class="lesson-cell lesson-cell--group-top fake-sub-cell"><div class="lc-l"></div><div class="lc-c">{{ render_group_link(lesson, 'group-above-link') }}<span class="sub-meta">{{ lesson.subject_short }}</span></div><div class="lc-r">{% if view_mode == 'room' %}{{ render_teacher_link(lesson, 'sub-meta') }}{% else %}{{ render_room_link(lesson, 'sub-meta') }}{% endif %}</div></div>
+  {%- elif view_mode in ('class', 'group') -%}
+<div class="lesson-cell fake-sub-cell"><div class="lc-l">{{ render_teacher_link(lesson, 'sub-meta') }}</div><div class="lc-c"><span class="sub-meta">{{ lesson.subject_short }}</span></div><div class="lc-r">{{ render_room_link(lesson, 'sub-meta') }}</div></div>
+  {%- elif view_mode == 'teacher' -%}
+<div class="lesson-cell fake-sub-cell"><div class="lc-l">{{ render_group_link(lesson, 'sub-meta') }}</div><div class="lc-c"><span class="sub-meta">{{ lesson.subject_short }}</span></div><div class="lc-r">{{ render_room_link(lesson, 'sub-meta') }}</div></div>
+  {%- else -%}
+<div class="lesson-cell fake-sub-cell"><div class="lc-l">{{ render_group_link(lesson, 'sub-meta') }}</div><div class="lc-c"><span class="sub-meta">{{ lesson.subject_short }}</span></div><div class="lc-r">{{ render_teacher_link(lesson, 'sub-meta') }}</div></div>
+  {%- endif -%}
+{%- else -%}
+
+{#- Substitution visibility logic based on date -#}
+{%- set is_future_substitution = lesson.sub_date and lesson.sub_date.strftime('%Y-%m-%d') >= today_str -%}
+{%- set is_same_week_substitution = not lesson.sub_date and (current_weekday < 0 or lesson.day_of_week >= current_weekday) -%}
+{%- set is_substitution_visible = lesson.sub_subject_name and (current_weekday < 0 or is_future_substitution or is_same_week_substitution) -%}
+{%- set is_cancellation_visible = lesson.is_canceled and (current_weekday < 0 or is_future_substitution or is_same_week_substitution) -%}
+
+{#- Detect specific changes for highlighting -#}
+{%- set has_teacher_changed = is_substitution_visible and lesson.sub_teacher_id is not none and lesson.sub_teacher_id != lesson.teacher_id -%}
+{%- set has_subject_changed = is_substitution_visible and lesson.sub_subject_name != lesson.subject_short -%}
+{%- set has_room_changed = is_substitution_visible and lesson.sub_room_id is not none and lesson.sub_room_id != lesson.room_id -%}
+
+{#- Special cases for teacher/room view when they are absent/moved -#}
+{%- set is_teacher_absent = view_mode == 'teacher' and is_substitution_visible and lesson.sub_teacher_id is defined and lesson.sub_teacher_id != entity_id | int -%}
+{%- set is_room_moved = view_mode == 'room' and is_substitution_visible and lesson.sub_room_id is not none and lesson.sub_room_id != entity_id | int -%}
+
+{#- Sub-group detection: whole-class groups have 'Cała' in name with exactly one class -#}
+{%- set is_whole_class = 'Cała' in lesson.group_name and lesson.class_ids | length == 1 -%}
+{#- In teacher/room view, sub-groups show group name above subject in the center column -#}
+{%- set show_group_above_subject = view_mode in ('teacher', 'room') and not is_whole_class -%}
+
+{#- ── Render ── -#}
+{%- if is_cancellation_visible or lesson.is_group_absent or is_teacher_absent or is_room_moved -%}
+  {#- Lesson is canceled / absent / moved: strike through all elements -#}
+  {%- if view_mode in ('class', 'group') -%}
+<div class="lesson-cell"><div class="lc-l">{{ render_teacher_link(lesson, 'canceled-text') }}</div><div class="lc-c"><span class="canceled-text">{{ lesson.subject_short }}</span></div><div class="lc-r">{{ render_room_link(lesson, 'canceled-text') }}</div></div>
+  {%- elif show_group_above_subject -%}
+<div class="lesson-cell lesson-cell--group-top"><div class="lc-l"></div><div class="lc-c">{{ render_group_link(lesson, 'group-above-link canceled-text') }}<span class="canceled-text">{{ lesson.subject_short }}</span></div><div class="lc-r">{% if view_mode == 'room' %}{{ render_teacher_link(lesson, 'canceled-text') }}{% else %}{{ render_room_link(lesson, 'canceled-text') }}{% endif %}</div></div>
+  {%- elif view_mode == 'teacher' -%}
+<div class="lesson-cell"><div class="lc-l">{{ render_group_link(lesson, 'canceled-text') }}</div><div class="lc-c"><span class="canceled-text">{{ lesson.subject_short }}</span></div><div class="lc-r">{{ render_room_link(lesson, 'canceled-text') }}</div></div>
+  {%- else -%}
+<div class="lesson-cell"><div class="lc-l">{{ render_group_link(lesson, 'canceled-text') }}</div><div class="lc-c"><span class="canceled-text">{{ lesson.subject_short }}</span></div><div class="lc-r">{{ render_teacher_link(lesson, 'canceled-text') }}</div></div>
+  {%- endif -%}
+{%- elif is_substitution_visible -%}
+  {#- Substitution active: highlight elements, show old -> new values -#}
+  
+  {#- Center column content (Subject) -#}
+  {%- if has_subject_changed -%}{%- set html_center_col %}<span class="canceled-text">{{ lesson.subject_short }}</span><span class="sub-text">{{ lesson.sub_subject_name }}</span>{% endset -%}
+  {%- else -%}{%- set html_center_col %}<span class="sub-meta">{{ lesson.subject_short }}</span>{% endset -%}{%- endif -%}
+  
+  {#- Right column content -#}
+  {%- if view_mode == 'room' -%}
+    {%- if has_teacher_changed -%}{%- set html_right_col %}{{ render_teacher_link(lesson, 'canceled-text') }}<a href="/timetable/teacher/{{ lesson.sub_teacher_id }}" class="entity-link sub-meta" title="{{ lesson.sub_teacher_full_name or '' }}">{{ lesson.sub_teacher_initials or '' }}</a>{% endset -%}
+    {%- else -%}{%- set html_right_col %}{{ render_teacher_link(lesson, 'sub-meta') }}{% endset -%}{%- endif -%}
+  {%- else -%}
+    {%- if has_room_changed -%}{%- set html_right_col %}{{ render_room_link(lesson, 'canceled-text') }}<a href="/timetable/room/{{ lesson.sub_room_id }}" class="entity-link sub-meta" title="{{ lesson.sub_room_full or '' }}">{{ lesson.sub_room_short or '' }}</a>{% endset -%}
+    {%- else -%}{%- set html_right_col %}{{ render_room_link(lesson, 'sub-meta') }}{% endset -%}{%- endif -%}
+  {%- endif -%}
+  
+  {#- Render cell based on grouping layout -#}
+  {%- if show_group_above_subject -%}
+<div class="lesson-cell lesson-cell--group-top"><div class="lc-l"></div><div class="lc-c">{{ render_group_link(lesson, 'group-above-link') }}{{ html_center_col }}</div><div class="lc-r">{{ html_right_col }}</div></div>
+  {%- else -%}
+    {#- Left column content -#}
+    {%- if view_mode in ('class', 'group') -%}
+      {%- if has_teacher_changed -%}{%- set html_left_col %}{{ render_teacher_link(lesson, 'canceled-text') }}<a href="/timetable/teacher/{{ lesson.sub_teacher_id }}" class="entity-link sub-meta" title="{{ lesson.sub_teacher_full_name or '' }}">{{ lesson.sub_teacher_initials or '' }}</a>{% endset -%}
+      {%- else -%}{%- set html_left_col %}{{ render_teacher_link(lesson, 'sub-meta') }}{% endset -%}{%- endif -%}
+    {%- else -%}
+      {%- set html_left_col %}{{ render_group_link(lesson, 'sub-meta') }}{% endset -%}
+    {%- endif -%}
+<div class="lesson-cell"><div class="lc-l">{{ html_left_col }}</div><div class="lc-c">{{ html_center_col }}</div><div class="lc-r">{{ html_right_col }}</div></div>
+  {%- endif -%}
+{%- else -%}
+  {#- Normal lesson (no substitutions) -#}
+  {%- if view_mode in ('class', 'group') -%}
+<div class="lesson-cell"><div class="lc-l">{{ render_teacher_link(lesson, '') }}</div><div class="lc-c"><span data-sub="{{ lesson.subject_short }}" title="{{ lesson.subject_name }}">{{ lesson.subject_short }}</span></div><div class="lc-r">{{ render_room_link(lesson, '') }}</div></div>
+  {%- elif show_group_above_subject -%}
+<div class="lesson-cell lesson-cell--group-top"><div class="lc-l"></div><div class="lc-c">{{ render_group_link(lesson, 'group-above-link') }}<span data-sub="{{ lesson.subject_short }}" title="{{ lesson.subject_name }}">{{ lesson.subject_short }}</span></div><div class="lc-r">{% if view_mode == 'room' %}{{ render_teacher_link(lesson, '') }}{% else %}{{ render_room_link(lesson, '') }}{% endif %}</div></div>
+  {%- elif view_mode == 'teacher' -%}
+<div class="lesson-cell"><div class="lc-l">{{ render_group_link(lesson, '') }}</div><div class="lc-c"><span data-sub="{{ lesson.subject_short }}" title="{{ lesson.subject_name }}">{{ lesson.subject_short }}</span></div><div class="lc-r">{{ render_room_link(lesson, '') }}</div></div>
+  {%- else -%}
+<div class="lesson-cell"><div class="lc-l">{{ render_group_link(lesson, '') }}</div><div class="lc-c"><span data-sub="{{ lesson.subject_short }}" title="{{ lesson.subject_name }}">{{ lesson.subject_short }}</span></div><div class="lc-r">{{ render_teacher_link(lesson, '') }}</div></div>
+  {%- endif -%}
+{%- endif -%}
+{%- endif -%}
+{%- endmacro -%}
+
+<script id="initial-data" type="application/json">
+    {{ initial_data | tojson | safe }}
+</script>
+<script>
+(function () {
+    // Generate initial dynamic CSS for subject colors before React/main JS loads to prevent flicker
+    if (localStorage.getItem('subjectColors') === 'false') return;
+    var rawDataElement = document.getElementById('initial-data');
+    if (!rawDataElement) return;
+    var parsedData;
+    try { parsedData = JSON.parse(rawDataElement.textContent); } catch (e) { return; }
+    
+    var scheduleList = parsedData.schedule || [];
+    var uniqueSubjects = {};
+    for (var i = 0; i < scheduleList.length; i++) {
+        var subjectName = scheduleList[i].subject_short;
+        if (subjectName) uniqueSubjects[subjectName] = 1;
+    }
+    
+    function generateSubjectColor(subjectShort) {
+        var customColor = localStorage.getItem('subjectColor_' + subjectShort);
+        if (customColor) return customColor; // Return user's custom color if saved
+        
+        var hashSeed = 2; 
+        var strToHash = subjectShort || '';
+        for (var i = 0; i < strToHash.length; i++) {
+            hashSeed = (Math.imul(31, hashSeed) + strToHash.charCodeAt(i)) | 0;
+        }
+        var hueFraction = (Math.abs(hashSeed) * 0.618033988749895) % 1;
+        var computedHue = Math.floor(70 + hueFraction * 250);
+        var computedSaturation = [50, 65, 80][Math.abs(hashSeed >> 4) % 3];
+        var computedLightness = [45, 55, 65][Math.abs(hashSeed >> 8) % 3];
+        
+        return 'hsl(' + computedHue + ', ' + computedSaturation + '%, ' + computedLightness + '%)';
+    }
+    
+    var dynamicCssString = '';
+    for (var shortName in uniqueSubjects) {
+        dynamicCssString += '[data-sub="' + shortName.replace(/"/g, '\\"') + '"] { color: ' + generateSubjectColor(shortName) + ' }\n';
+    }
+    
+    if (!dynamicCssString) return;
+    var styleElement = document.createElement('style');
+    styleElement.id = 'subject-colors-style';
+    styleElement.textContent = dynamicCssString;
+    document.head.appendChild(styleElement);
+})();
+</script>
+
+<div class="app-container">
+    <nav class="top-nav">
+        <div class="nav-brand"><a href="/" style="color: inherit; text-decoration: none;">zorza</a></div>
+        <div class="nav-links">
+            <a href="/timetable" class="active">Plan lekcji</a>
+            <a href="/documents">Dokumenty</a>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <header class="schedule-header">
+            <div class="header-left">
+                <h1 class="page-title">Plan lekcji</h1>
+                <div class="time-info">
+                    <span id="current-date-display" class="date-display">{{ today_date_display }}</span>
+                    <span class="time-separator" id="time-separator-bar">|</span>
+                    <span id="countdown-timer" class="countdown">Loading...</span>
+                </div>
+                <div id="shorten-info" style="display: none;"></div>
+
+                {#- Resolve subtitle string based on entity type -#}
+                {%- set namespace_data = namespace(subtitle='') -%}
+                {%- if entity_type == 'class' -%}
+                  {%- for class_item in classes -%}{%- if class_item.id == entity_id -%}{%- set namespace_data.subtitle = 'Klasa ' + class_item.name -%}{%- endif -%}{%- endfor -%}
+                {%- elif entity_type == 'teacher' -%}
+                  {%- for teacher_item in teachers -%}{%- if teacher_item.id == entity_id -%}{%- set namespace_data.subtitle = teacher_item.first_name + ' ' + teacher_item.second_name -%}{%- endif -%}{%- endfor -%}
+                {%- elif entity_type == 'room' -%}
+                  {%- for room_item in rooms -%}{%- if room_item.id == entity_id -%}{%- set namespace_data.subtitle = 'Sala ' + room_item.name -%}{%- endif -%}{%- endfor -%}
+                {%- endif -%}
+                <h2 id="schedule-subtitle" class="schedule-subtitle">{{ namespace_data.subtitle or 'Wybierz plan z menu' }}</h2>
+            </div>
+            
+            <div class="header-right selectors-container">
+                <span class="selector-label">Wybierz plan</span>
+                <div class="nav-selectors">
+                    <select id="class-selector">
+                        <option value="" {% if not entity_type or entity_type != 'class' %}selected{% endif %} disabled>Klasa</option>
+                        {% for class_item in classes|sort(attribute='name') %}
+                        <option value="{{ class_item.id }}" {% if entity_type == 'class' and entity_id == class_item.id %}selected{% endif %}>{{ class_item.name }}</option>
+                        {% endfor %}
+                    </select>
+                    <select id="teacher-selector">
+                        <option value="" {% if not entity_type or entity_type != 'teacher' %}selected{% endif %} disabled>Nauczyciel</option>
+                        {% for teacher_item in teachers|sort(attribute='second_name') %}
+                        <option value="{{ teacher_item.id }}" {% if entity_type == 'teacher' and entity_id == teacher_item.id %}selected{% endif %}>{{ teacher_item.second_name }} {{ teacher_item.first_name }}</option>
+                        {% endfor %}
+                    </select>
+                    <select id="room-selector">
+                        <option value="" {% if not entity_type or entity_type != 'room' %}selected{% endif %} disabled>Sala</option>
+                        {% for room_item in rooms %}
+                        <option value="{{ room_item.id }}" {% if entity_type == 'room' and entity_id == room_item.id %}selected{% endif %}>{{ room_item.short_name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+        </header>
+
+        <div class="subject-colors-container">
+            <button style="font-size: 1rem" id="subject-colors-btn" class="subject-colors-label">Kolory przedmiotów</button>
+        </div>
+
+        <div id="color-picker-modal" class="color-modal-overlay" style="display:none;" aria-modal="true" role="dialog">
+            <div class="color-modal">
+                <div class="color-modal-header">
+                    <button id="color-toggle-btn" class="color-toggle-btn">Włącz</button>
+                    <button id="color-modal-close" class="color-modal-close" aria-label="Zamknij">✕</button>
+                </div>
+                <div id="color-subjects-list" class="color-subjects-list"></div>
+                <div id="color-iro-container" class="color-iro-container" style="display:none;">
+                    <div class="color-iro-label">Kolor: <strong id="color-iro-subject-name"></strong></div>
+                    <div id="color-iro-picker"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="default-plan-container">
+            <button id="set-default-btn" class="small-link-btn" style="visibility: hidden;">Ustaw jako domyślny plan lekcji</button>
+        </div>
+
+        <div class="schedule-wrapper">
+            <table class="schedule-table" id="schedule-table">
+                <thead>
+                <tr>
+                    <th class="col-nr">Nr</th>
+                    <th class="col-time">Godz.</th>
+                    <th class="col-day" data-day="0">Poniedziałek</th>
+                    <th class="col-day" data-day="1">Wtorek</th>
+                    <th class="col-day" data-day="2">Środa</th>
+                    <th class="col-day" data-day="3">Czwartek</th>
+                    <th class="col-day" data-day="4">Piątek</th>
+                </tr>
+                </thead>
+                <tbody id="schedule-body">
+                {% if schedule_grid is defined and entity_type %}
+                    {#- Apply specific CSS class if lessons are shortened or canceled for today -#}
+                    {%- set time_css_class = 'col-time is-shortened' if bells_today_type == 'shorten' else ('col-time is-canceled' if bells_today_type == 'canceled' else 'col-time') -%}
+                    
+                    {% for lesson_index in range(11) %}
+                    <tr id="row-lesson-{{ lesson_index }}">
+                        <td class="col-nr">{{ lesson_index }}</td>
+                        <td class="{{ time_css_class }}"><span class="time-text">{{ bells[lesson_index].start }} - {{ bells[lesson_index].end }}</span></td>
+                        {% for day_index in range(5) %}
+                        <td data-day="{{ day_index }}" data-day-name="{{ day_names[day_index] }}">{%- for lesson in schedule_grid.get(lesson_index ~ '-' ~ day_index, []) -%}{{ render_lesson_cell(lesson, entity_type, today_weekday) }}{%- endfor -%}</td>
+                        {% endfor %}
+                    </tr>
+                    {% endfor %}
+                {% endif %}
+                </tbody>
+            </table>
+        </div>
+
+        <div class="filters-container" id="filters-container"{% if entity_type != 'class' %} style="display: none;"{% endif %}>
+            <div class="filter-header" onclick="document.getElementById('group-checkboxes').classList.toggle('open')">
+                <span class="filter-label">Wybierz grupy do wyświetlania: <span style="font-size: 0.8rem; opacity: 0.7;">▼</span></span>
+            </div>
+            <div class="group-checkboxes" id="group-checkboxes"></div>
+        </div>
+
+        <div class="substitutions-section" id="substitutions-section"{% if not subs_grouped %} style="display: none;"{% endif %}>
+            <h3 class="substitutions-title">Zastępstwa</h3>
+            <div id="substitutions-container" class="substitutions-grid">
+            {%- if subs_grouped -%}
+                {%- for substitution_group in subs_grouped -%}
+                <div class="sub-card">
+                    <div class="sub-card-header">{{ substitution_group.date_str }} – <a href="/timetable/teacher/{{ substitution_group.teacher_id }}" class="entity-link-substitution" title="{{ substitution_group.teacher_full_name }}">{{ substitution_group.teacher_name }}</a></div>
+                    <table class="sub-table">
+                        <thead><tr><th>Nr</th><th>Godz.</th><th>Zastępca</th><th>Grupa</th><th>Sala</th></tr></thead>
+                        <tbody>
+                        {%- for sub_item in substitution_group['items'] -%}
+                            <tr{% if sub_item._highlight %} class="highlight-group"{% endif %}>
+                                <td style="font-weight: 500;">{{ sub_item.lesson_number }}</td>
+                                <td>{% if bells_dict[sub_item.lesson_number] is defined %}{{ bells_dict[sub_item.lesson_number].start }}–{{ bells_dict[sub_item.lesson_number].end }}{% endif %}</td>
+                                <td>{% if sub_item.is_canceled %}<span class="canceled-label">odwołane</span>{% elif sub_item.sub_teacher_id %}<a href="/timetable/teacher/{{ sub_item.sub_teacher_id }}" class="entity-link" title="{{ sub_item.sub_teacher_full_name or '' }}">{{ sub_item.sub_teacher_full_name or sub_item.sub_teacher_initials or '' }}</a>{% endif %}</td>
+                                <td>{% if sub_item.group_id %}<a href="/timetable/group/{{ sub_item.group_id }}" class="entity-link-substitution">{{ sub_item.group_name or '' }}</a>{% endif %}</td>
+                                
+                                {#- Resolve which room ID and Name to display in substitutions table -#}
+                                {%- set display_room_id = sub_item.room_id if sub_item.is_canceled else (sub_item.sub_room_id or sub_item.room_id) -%}
+                                {%- set display_room_name = (sub_item.room_short or '') if sub_item.is_canceled else (sub_item.sub_room_short or sub_item.room_short or '') -%}
+                                <td>{% if display_room_id %}<a href="/timetable/room/{{ display_room_id }}" class="entity-link-substitution">{{ display_room_name }}</a>{% else %}{{ display_room_name }}{% endif %}</td>
+                            </tr>
+                        {%- endfor -%}
+                        </tbody>
+                    </table>
+                </div>
+                {%- endfor -%}
+            {%- endif -%}
+            </div>
+        </div>
+
+        <div class="substitutions-section" id="group-absences-section"{% if not absences_grouped %} style="display: none; margin-top: 40px;"{% else %} style="margin-top: 40px;"{% endif %}>
+            <h3 class="substitutions-title">Nieobecności grup</h3>
+            <div id="group-absences-container" class="substitutions-grid">
+            {%- if absences_grouped -%}
+                {%- for absence_group in absences_grouped -%}
+                <div class="sub-card">
+                    <div class="sub-card-header">{{ absence_group.date_str }}</div>
+                    <table class="sub-table">
+                        <thead><tr><th>Grupa</th><th>Lekcje</th><th>Powód</th></tr></thead>
+                        <tbody>
+                        {%- for absence_item in absence_group["items"] -%}
+                            <tr><td>{{ absence_item.group_name }}</td><td>{{ absence_item.lekcje }}</td><td>{{ absence_item.reason }}</td></tr>
+                        {%- endfor -%}
+                        </tbody>
+                    </table>
+                </div>
+                {%- endfor -%}
+            {%- endif -%}
+            </div>
+        </div>
+
+        <div class="substitutions-section" id="room-reservations-section"{% if not reservations_grouped %} style="display: none; margin-top: 40px;"{% else %} style="margin-top: 40px;"{% endif %}>
+            <h3 class="substitutions-title">Rezerwacje sal</h3>
+            <div id="room-reservations-container" class="substitutions-grid">
+            {%- if reservations_grouped -%}
+                {%- for reservation_group in reservations_grouped -%}
+                <div class="sub-card">
+                    <div class="sub-card-header">{{ reservation_group.date_str }}</div>
+                    <table class="sub-table">
+                        <thead><tr><th>Nr</th><th>Godz.</th><th>Nauczyciel</th><th>Sala</th></tr></thead>
+                        <tbody>
+                        {%- for reservation_item in reservation_group["items"] -%}
+                            <tr>
+                                <td style="font-weight:500;">{{ reservation_item.lesson_number }}</td>
+                                <td>{% if bells_dict[reservation_item.lesson_number] is defined %}{{ bells_dict[reservation_item.lesson_number].start }}–{{ bells_dict[reservation_item.lesson_number].end }}{% endif %}</td>
+                                <td><a href="/timetable/teacher/{{ reservation_item.teacher_id }}" class="entity-link-substitution">{{ reservation_item.teacher_full_name or reservation_item.teacher_initials }}</a></td>
+                                <td><a href="/timetable/room/{{ reservation_item.room_id }}" class="entity-link-substitution">{{ reservation_item.room_short }}</a></td>
+                            </tr>
+                        {%- endfor -%}
+                        </tbody>
+                    </table>
+                </div>
+                {%- endfor -%}
+            {%- endif -%}
+            </div>
+        </div>
+
+        <div class="bells-link-bar">
+            <a href="/timetable/schedules" class="bells-schedule-btn">🔔 Rozkłady dzwonków</a>
+        </div>
+
+        <div class="loading-overlay" id="loading-overlay">
+            <div class="spinner"></div>
+        </div>
+    </main>
+    <div class="bottom-info">
+        <div class="info-row main-links">
+            <a href="/about">O projekcie</a>
+            <a href="/admin">Zarządzanie</a>
+            <a href="/contact">Kontakt</a>
+        </div>
+        <div class="info-row school-link-row">
+            <a href="https://lo3.wroc.pl" target="_blank" class="school-link">Strona LO III</a>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@jaames/iro@5/dist/iro.min.js"></script>
+<script type="module" src="/public/timetable/static/main.js"></script>
+
+</body>
+</html>

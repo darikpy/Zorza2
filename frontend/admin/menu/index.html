@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard</title>
+    <link rel="stylesheet" href="/admin/menu/static/style.css">
+</head>
+<body>
+    <div class="dashboard-container">
+        <header>
+            <h1>Admin panel</h1>
+        </header>
+        
+        <div class="columns-wrapper">
+            <nav class="grid-menu">
+                <a href="/admin/teachers" class="menu-btn" style="--i:1">
+                    <span class="icon">👩‍🏫</span>
+                    <span class="text">Nauczyciele</span>
+                </a>
+                <a href="/admin/subjects" class="menu-btn" style="--i:2">
+                    <span class="icon">📚</span>
+                    <span class="text">Przedmioty</span>
+                </a>
+                <a href="/admin/classes" class="menu-btn" style="--i:3">
+                    <span class="icon">🏫</span>
+                    <span class="text">Klasy</span>
+                </a>
+                <a href="/admin/rooms" class="menu-btn" style="--i:4">
+                    <span class="icon">🚪</span>
+                    <span class="text">Sali</span>
+                </a>
+                <a href="/admin/groups" class="menu-btn" style="--i:5">
+                    <span class="icon">👥</span>
+                    <span class="text">Grupy</span>
+                </a>
+            </nav>
+
+            <nav class="grid-menu">
+                <a href="/admin/timetable" class="menu-btn" style="--i:1">
+                    <span class="icon">📅</span>
+                    <span class="text">Plan lekcji</span>
+                </a>
+                <a href="/admin/substitutions" class="menu-btn" style="--i:2">
+                    <span class="icon">🔄</span>
+                    <span class="text">Zastępstwa</span>
+                </a>
+                <a href="/admin/print_substitutions" class="menu-btn" style="--i:3">
+                    <span class="icon">🖨</span>
+                    <span class="text">Drukuj zastępstwa</span>
+                </a>
+                <a href="/admin/group_absences" class="menu-btn" style="--i:4">
+                    <span class="icon">🚫</span>
+                    <span class="text">Nieobecności grup</span>
+                </a>
+                <a href="/admin/shorten_lessons" class="menu-btn" style="--i:5">
+                    <span class="icon">⚡</span>
+                    <span class="text">Skrócone lekcje</span>
+                </a>
+                <a href="/admin/documents" class="menu-btn" style="--i:6">
+                    <span class="icon">📄</span>
+                    <span class="text">Dokumenty</span>
+                </a>
+            </nav>
+
+            <nav class="grid-menu">
+                <a href="/admin/rooms_reservation" class="menu-btn" style="--i:1">
+                    <span class="icon">📋</span>
+                    <span class="text">Rezerwacje sal</span>
+                </a>
+                <a href="/admin/interclass_matches" class="menu-btn" style="--i:2">
+                    <span class="icon">⚽</span>
+                    <span class="text">Mecze międzyklasowe</span>
+                </a>
+            </nav>
+        </div>
+    </div>
+
+    <script src="/admin/menu/static/script.js"></script>
+</body>
+</html>

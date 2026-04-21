@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zarządzaj salami</title>
+    <link rel="stylesheet" href="/admin/rooms/static/style.css">
+</head>
+<body>
+    <div class="dashboard-container">
+        <header>
+            <h1>Sale</h1>
+        </header>
+        
+        <div class="controls-bar">
+            <a href="javascript:history.back()" class="btn btn-secondary">← Admin</a>
+            <button id="open-modal-btn" class="btn btn-primary">+ Dodaj salę</button>
+        </div>
+
+        <div id="data-list" class="grid-menu">
+            <div class="loading-text">Ładowanie sal...</div>
+        </div>
+    </div>
+
+    <div id="add-modal" class="modal-overlay">
+        <div class="modal-content">
+            <h2 id="modal-title">Dodaj nową salę</h2>
+            <form id="add-form">
+                <div class="form-group">
+                    <label for="name">Nazwa sali</label>
+                    <input type="text" id="name" required placeholder="28 informatyka">
+                </div>
+                <div class="form-group">
+                    <label for="short_name">Skrócona nazwa</label>
+                    <input type="text" id="short_name" required placeholder="28">
+                </div>
+                <div class="modal-actions">
+                    <button type="button" id="close-modal-btn" class="btn btn-secondary">Anuluj</button>
+                    <button type="submit" id="submit-btn" class="btn btn-primary">Zapisz</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="/admin/rooms/static/script.js"></script>
+</body>
+</html>

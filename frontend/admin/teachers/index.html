@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zarządzaj Nauczycielami</title>
+    <link rel="stylesheet" href="/admin/teachers/static/style.css">
+</head>
+<body>
+    <div class="dashboard-container">
+        <header>
+            <h1>Nauczyciele</h1>
+        </header>
+        
+        <div class="controls-bar">
+            <a href="javascript:history.back()" class="btn btn-secondary">← Admin</a>
+            <button id="open-modal-btn" class="btn btn-primary">+ Dodaj Nauczyciela</button>
+        </div>
+
+        <div id="teachers-list" class="grid-menu">
+            <div class="loading-text">Ładowanie nauczycieli...</div>
+        </div>
+    </div>
+
+    <div id="add-modal" class="modal-overlay">
+        <div class="modal-content">
+            <h2 id="modal-title">Dodaj Nowego Nauczyciela</h2>
+            <form id="add-form">
+                <div class="form-group">
+                    <label for="first_name">Imię</label>
+                    <input type="text" id="first_name" required placeholder="Adam">
+                </div>
+                <div class="form-group">
+                    <label for="second_name">Nazwisko</label>
+                    <input type="text" id="second_name" required placeholder="Kaczyński">
+                </div>
+                <div class="form-group">
+                    <label for="initials">Inicjały</label>
+                    <input type="text" id="initials" required placeholder="AK" maxlength="4">
+                </div>
+                <div class="modal-actions">
+                    <button type="button" id="close-modal-btn" class="btn btn-secondary">Anuluj</button>
+                    <button type="submit" id="submit-btn" class="btn btn-primary">Zapisz</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="/admin/teachers/static/script.js"></script>
+</body>
+</html>

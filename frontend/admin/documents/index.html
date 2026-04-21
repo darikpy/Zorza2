@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zorza - Dokumenty</title>
+    <link rel="stylesheet" href="/admin/documents/static/style.css">
+</head>
+<body>
+        <main class="main-content">
+            <header class="page-header">
+                <div style="display: flex; align-items: center; gap: 15px;">
+                    <a href="javascript:history.back()" class="btn btn-secondary">← Admin</a>
+                    <h1 class="page-title">Zarządzanie dokumentami</h1>
+                </div>
+                <button class="btn btn-primary" id="btn-add-group">Dodaj grupę</button>
+            </header>
+
+            <div class="groups-container" id="groups-container">
+            </div>
+            
+            <div class="loading-overlay" id="loading-overlay">
+                <div class="spinner"></div>
+            </div>
+        </main>
+
+    <div class="modal-overlay" id="modal-add-group">
+        <div class="modal-content">
+            <h2 class="modal-title">Dodaj nową grupę</h2>
+            <form id="form-add-group">
+                <div class="form-group">
+                    <label>Nazwa grupy</label>
+                    <input type="text" id="input-group-name" required autocomplete="off">
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary close-modal">Anuluj</button>
+                    <button type="submit" class="btn btn-primary">Zapisz</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="modal-doc">
+        <div class="modal-content">
+            <h2 class="modal-title" id="modal-doc-title">Dodaj dokument</h2>
+            <form id="form-doc">
+                <input type="hidden" id="input-doc-id">
+                <input type="hidden" id="input-doc-group-id">
+                <div class="form-group">
+                    <label>Nazwa dokumentu</label>
+                    <input type="text" id="input-doc-name" required autocomplete="off">
+                </div>
+                <div class="form-group">
+                    <label>Plik (PDF, DOC, DOCX)</label>
+                    <div class="file-drop-area" id="drop-area">
+                        <span class="drop-icon">📁</span>
+                        <span class="drop-text">Przeciągnij i upuść plik tutaj</span>
+                        <span class="drop-subtext">lub kliknij, aby przeglądać</span>
+                        <input type="file" id="input-doc-file" accept=".pdf,.doc,.docx">
+                    </div>
+                    <small id="doc-file-help" class="help-text"></small>
+                    <div id="file-name-preview" class="file-preview"></div>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary close-modal">Anuluj</button>
+                    <button type="submit" class="btn btn-primary">Zapisz</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="/admin/documents/static/script.js"></script>
+</body>
+</html>

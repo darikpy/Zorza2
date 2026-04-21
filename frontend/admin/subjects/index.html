@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zarządzaj przedmiotami</title>
+    <link rel="stylesheet" href="/admin/subjects/static/style.css">
+</head>
+<body>
+    <div class="dashboard-container">
+        <header>
+            <h1>Przedmioty</h1>
+        </header>
+        
+        <div class="controls-bar">
+            <a href="javascript:history.back()" class="btn btn-secondary">← Admin</a>
+            <button id="open-modal-btn" class="btn btn-primary">+ Dodaj przedmiot</button>
+        </div>
+
+        <div id="data-list" class="grid-menu">
+            <div class="loading-text">Ładowanie przedmiotów...</div>
+        </div>
+    </div>
+
+    <div id="add-modal" class="modal-overlay">
+        <div class="modal-content">
+            <h2 id="modal-title">Dodaj nowy przedmiot</h2>
+            <form id="add-form">
+                <div class="form-group">
+                    <label for="name">Nazwa przedmiotu</label>
+                    <input type="text" id="name" required placeholder="Matematyka">
+                </div>
+                <div class="form-group">
+                    <label for="short_name">Skrócona nazwa</label>
+                    <input type="text" id="short_name" placeholder="Mat.">
+                </div>
+                <div class="modal-actions">
+                    <button type="button" id="close-modal-btn" class="btn btn-secondary">Anuluj</button>
+                    <button type="submit" id="submit-btn" class="btn btn-primary">Zapisz</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="/admin/subjects/static/script.js"></script>
+</body>
+</html>

@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mecze międzyklasowe - Zorza</title>
+    <link rel="stylesheet" href="/public/interclass_matches/static/style.css">
+</head>
+<body>
+    <div class="app-container">
+        <nav class="top-nav">
+            <div class="nav-brand"><a href="/" style="color: inherit; text-decoration: none;">zorza</a></div>
+            <div class="nav-links">
+                <a href="/timetable">Plan lekcji</a>
+                <a href="/documents">Dokumenty</a>
+            </div>
+        </nav>
+
+        <main class="main-content">
+            <header class="page-header">
+                <h1 class="page-title">Mecze międzyklasowe</h1>
+                <p class="page-subtitle">Terminarz rozgrywek między klasami</p>
+                <button class="btn-suggest" id="suggest-btn" onclick="openSuggestModal()">+ Zaproponuj mecz</button>
+            </header>
+
+            <div id="matches-container"></div>
+            <div id="empty-state" class="empty-state" style="display:none;">Brak zaplanowanych meczów.</div>
+        </main>
+
+        <div class="bottom-info">
+            <div class="info-row main-links">
+                <a href="/about">O projekcie</a>
+                <a href="/admin">Zarządzanie</a>
+                <a href="/contact">Kontakt</a>
+            </div>
+            <div class="info-row school-link-row">
+                <a href="https://lo3.wroc.pl" target="_blank" class="school-link">Strona LO III</a>
+            </div>
+        </div>
+    </div>
+
+    <div id="suggest-overlay" class="suggest-overlay" onclick="handleOverlayClick(event)">
+        <div class="suggest-modal">
+            <div class="suggest-modal-header">
+                <h2>Zaproponuj mecz</h2>
+                <button class="suggest-close" onclick="closeSuggestModal()">✕</button>
+            </div>
+            <p class="suggest-info">Zgłoszenie wymaga zatwierdzenia przez administratora.</p>
+            <form id="suggest-form">
+                <div class="suggest-field">
+                    <label for="s-date">Data</label>
+                    <input type="date" id="s-date" class="suggest-input" required>
+                </div>
+                <div class="suggest-field">
+                    <label for="s-time">Godzina</label>
+                    <input type="text" id="s-time" class="suggest-input" placeholder="08:55" required>
+                </div>
+                <div class="suggest-field">
+                    <label for="s-type">Typ (np. Piłka nożna)</label>
+                    <input type="text" id="s-type" class="suggest-input" placeholder="Piłka nożna" required>
+                </div>
+                <div class="suggest-field">
+                    <label for="s-class1">Klasa 1</label>
+                    <select id="s-class1" class="suggest-input" required></select>
+                </div>
+                <div class="suggest-field">
+                    <label for="s-class2">Klasa 2</label>
+                    <select id="s-class2" class="suggest-input" required></select>
+                </div>
+                <div id="suggest-feedback" class="suggest-feedback" style="display:none;"></div>
+                <div class="suggest-actions">
+                    <button type="button" class="btn-cancel" onclick="closeSuggestModal()">Anuluj</button>
+                    <button type="submit" class="btn-submit" id="suggest-submit">Wyślij zgłoszenie</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="/public/interclass_matches/static/script.js"></script>
+</body>
+</html>
